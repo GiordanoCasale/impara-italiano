@@ -83,7 +83,16 @@ window.I18N = {
     remove: 'حذف',
     copied: 'متن کپی شد؛ آن را در یک پیام بچسبان 📋',
     sent: 'ارسال شد، ممنون! 💚',
-    sendFailed: 'ارسال نشد. دوباره امتحان کن.'
+    sendFailed: 'ارسال نشد. دوباره امتحان کن.',
+    install: '📲 نصب برنامه روی گوشی',
+    installText: 'برنامه را روی صفحهٔ اصلی گوشی نصب کن تا مثل یک اپ واقعی باز شود و بدون اینترنت هم کار کند.',
+    installBtn: 'نصب کن',
+    notNow: 'الان نه',
+    installIos: 'در Safari پایین صفحه دکمهٔ اشتراک‌گذاری (مربع با فلش ⬆️) را بزن، کمی پایین برو و «<bdi dir="ltr">Add to Home Screen</bdi>» (افزودن به صفحهٔ اصلی) را انتخاب کن.',
+    installOther: 'منوی مرورگر (<bdi>⋮</bdi> بالای صفحه) را باز کن و «<bdi dir="ltr">Install app</bdi>» یا «<bdi dir="ltr">Add to Home screen</bdi>» را انتخاب کن.',
+    installIosNote: 'توجه: در آیفون، امتیازها و پیشرفت‌های Safari به برنامهٔ نصب‌شده منتقل نمی‌شوند.',
+    installed: 'برنامه نصب شد! 🎉',
+    ok: 'باشه'
   },
 
   en: {
@@ -169,7 +178,16 @@ window.I18N = {
     remove: 'Remove',
     copied: 'Copied! Paste it into a message 📋',
     sent: 'Sent, thank you! 💚',
-    sendFailed: "Couldn't send. Please try again."
+    sendFailed: "Couldn't send. Please try again.",
+    install: '📲 Install the app on your phone',
+    installText: 'Install it on your home screen: it opens like a real app and works without internet too.',
+    installBtn: 'Install',
+    notNow: 'Not now',
+    installIos: 'In Safari, tap the Share button (the square with an arrow ⬆️), scroll down and choose “Add to Home Screen”.',
+    installOther: 'Open the browser menu (⋮ at the top) and choose “Install app” or “Add to Home screen”.',
+    installIosNote: 'Note: on iPhone, points and progress from Safari don’t carry over to the installed app.',
+    installed: 'App installed! 🎉',
+    ok: 'OK'
   },
 
   it: {
@@ -255,6 +273,15 @@ window.I18N = {
     remove: 'Elimina',
     copied: 'Copiato! Incollalo in un messaggio 📋',
     sent: 'Inviato, grazie! 💚',
-    sendFailed: 'Invio non riuscito. Riprova.'
+    sendFailed: 'Invio non riuscito. Riprova.',
+    install: "📲 Installa l'app sul telefono",
+    installText: "Installala nella schermata Home: si apre come un'app vera e funziona anche senza internet.",
+    installBtn: 'Installa',
+    notNow: 'Non ora',
+    installIos: 'In Safari tocca il pulsante Condividi (il quadrato con la freccia ⬆️), scorri in basso e scegli «Aggiungi alla schermata Home».',
+    installOther: 'Apri il menu del browser (⋮ in alto) e scegli «Installa app» o «Aggiungi a schermata Home».',
+    installIosNote: "Nota: su iPhone punti e progressi fatti in Safari non passano all'app installata.",
+    installed: 'App installata! 🎉',
+    ok: 'OK'
   }
 };

@@ -284,3 +284,18 @@ h1, h2, h3 { margin: 0; line-height: 1.4; }
 @media (min-width: 560px) {
   .cats { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* Invito a installare l'app */
+.card.install { border-color: #9fd6b6; background: linear-gradient(135deg, var(--green-soft), var(--card)); }
+.install-row { display: flex; gap: 12px; align-items: flex-start; }
+.install-row img { border-radius: 12px; flex: none; box-shadow: var(--shadow); }
+.install-row p { margin: 4px 0 0; }
+.install-one { margin-top: 12px; }
+.install-one .btn { width: 100%; }
+
+/* App installata: spazio per la tacca / barra di stato del telefono */
+@media (display-mode: standalone) {
+  .flag-bar { padding-top: env(safe-area-inset-top); background: var(--bg); }
+  .app { padding-bottom: calc(48px + env(safe-area-inset-bottom)); }
+}
+.rep bdi { white-space: nowrap; }

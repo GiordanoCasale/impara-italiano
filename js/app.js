@@ -262,6 +262,71 @@
     if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   }
 
+  // ---------- Installazione come app (PWA) ----------
+  const isIPad = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  const Install = {
+    prompt: null, // evento di Chrome/Edge/Samsung per mostrare il pulsante "Installa"
+    ios: /iphone|ipad|ipod/i.test(navigator.userAgent) || isIPad,
+    mobile: /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent) || isIPad,
+    standalone: () => (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true
+  };
+  // Ridisegna la schermata attuale (home o impostazioni) quando cambia lo stato dell'installazione
+  function refreshInstall() {
+    if ($('#review')) home();
+    else if ($('#rate')) settings();
+  }
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    Install.prompt = e;
+    if (!$('#install-card')) refreshInstall();
+  });
+  window.addEventListener('appinstalled', () => {
+    Install.prompt = null;
+    toast(T().installed);
+    refreshInstall();
+  });
+
+  function installCard(where) {
+    const t = T();
+    if (Install.standalone()) return '';
+    if (where === 'home' && (state.installHidden || !(Install.mobile || Install.prompt))) return '';
+    return `
+      <div class="card install" id="install-card">
+        <div class="install-row">
+          <img src="icons/icon-192.png" alt="" width="52" height="52">
+          <div><b>${t.install}</b><p class="muted">${t.installText}</p></div>
+        </div>
+        <div class="${where === 'home' ? 'answer-row' : 'install-one'}">
+          ${where === 'home' ? `<button class="btn ghost" id="install-later">${t.notNow}</button>` : ''}
+          <button class="btn primary" id="install-go">${t.installBtn}</button>
+        </div>
+      </div>`;
+  }
+  function bindInstall(rerender) {
+    on('#install-go', doInstall);
+    on('#install-later', () => { state.installHidden = true; save(); rerender(); });
+  }
+  async function doInstall() {
+    const t = T();
+    if (Install.prompt) {
+      const p = Install.prompt;
+      Install.prompt = null;
+      try { p.prompt(); await p.userChoice; } catch (e) { /* ignora */ }
+      return;
+    }
+    // Nessun pulsante automatico (iPhone, Firefox…): spiega come fare a mano
+    dlg.setAttribute('dir', t.dir);
+    dlg.innerHTML = `
+      <div class="rep">
+        <h3>${t.install}</h3>
+        <p>${Install.ios ? t.installIos : t.installOther}</p>
+        ${Install.ios ? `<p class="muted">${t.installIosNote}</p>` : ''}
+        <button type="button" class="btn primary wide" id="install-ok">${t.ok}</button>
+      </div>`;
+    dlg.querySelector('#install-ok').addEventListener('click', () => dlg.close());
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  }
+
   // Il messaggio è in italiano: è pensato per chi corregge le parole.
   const TYPE_IT = { translation: 'traduzione sbagliata', italian: "errore nell'italiano", audio: 'audio / pronuncia', other: 'altro' };
   function reportsText() {
@@ -338,6 +403,8 @@
         <div class="stat"><b>📚 ${num(learned)}</b><span>${t.learnedOf(num(ALL.length))}</span></div>
       </div>
 
+      ${installCard('home')}
+
       ${msg ? `<div class="card love"><div class="label">${t.message}</div><p dir="auto">${esc(msg)}</p>
         ${CFG.firma ? `<div class="sign" dir="auto">— ${esc(CFG.firma)}</div>` : ''}</div>` : ''}
 
@@ -369,6 +436,7 @@
       <div class="footer"><button class="link" id="settings">${t.settings}</button></div>
     `);
     bindLang(home);
+    bindInstall(home);
     on('[data-cat]', e => category(e.currentTarget.dataset.cat));
     on('#review', () => startSession('mix', reviewPool(), home));
     on('#pron', pronuncia);
@@ -749,6 +817,7 @@
         <div class="field">${t.language}${langSwitch()}</div>
         ${t.langHint ? `<p class="muted">${esc(t.langHint)}</p>` : ''}
       </div>
+      ${installCard('settings')}
       <div class="card">
         <label class="field">${t.yourName}
           <input type="text" id="name" dir="auto" value="${esc(state.name || defaultName())}">
@@ -779,6 +848,7 @@
       </div>
     `);
     bindLang(settings);
+    bindInstall(settings);
     on('[data-del]', e => { state.reports.splice(+e.currentTarget.dataset.del, 1); save(); settings(); });
     on('#send-all', () => sendReports(settings));
     on('#back', home);
@@ -797,13 +867,15 @@
     on('#test', () => Speech.say('Ciao! Come stai? Benvenuti in Italia!'));
     on('#reset', () => {
       if (!confirm(t.confirmReset)) return;
-      state = Object.assign(defaults(), { lang: state.lang, name: state.name, rate: state.rate, reports: state.reports });
+      state = Object.assign(defaults(), { lang: state.lang, name: state.name, rate: state.rate, reports: state.reports, installHidden: state.installHidden });
       save();
       home();
     });
   }
 
   // ---------- Avvio ----------
+  // Chiede al browser di non cancellare mai i progressi salvati
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   applyLang();
   Speech.init();
   home();
